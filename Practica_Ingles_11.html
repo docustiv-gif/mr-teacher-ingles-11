@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Teacher · Ejercicios de Inglés 11°</title>
+<style>
+:root{color-scheme:light;font:16px system-ui,sans-serif;color:#132b38;background:#edf4f3;--white:#fff;--green:#125749}*{box-sizing:border-box}body{margin:0;padding:20px 16px}main{max-width:620px;margin:auto}header{background:#123d3d;color:white;padding:22px 24px;border-radius:20px;border-bottom:5px solid #94d1a8}h1{margin:4px 0 0;font-size:clamp(23px,6vw,34px);line-height:1.15}header p{margin:0;color:#bdedcc;font-weight:650}section{margin:14px 0;background:white;padding:20px 22px;border-radius:18px;border:1px solid #c5dbd4}h2{margin:0 0 10px;font-size:1.25rem}p{line-height:1.45;margin:8px 0 14px}label{display:block}input[type=text]{width:100%;font:inherit;border:1px solid #638780;border-radius:10px;padding:10px;margin:5px 0 13px}button{font:inherit;font-weight:660;min-height:43px;border:1px solid #125749;border-radius:9px;background:#125749;color:white;padding:8px 14px;cursor:pointer}button.secondary{background:#fff;color:#125749}button:disabled{opacity:.53;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b97a11;outline-offset:3px}.controls{display:flex;gap:8px;flex-wrap:wrap}.reading{background:#e8f4ed;border-left:4px solid #307259;padding:10px 13px;border-radius:4px}fieldset{padding:0;border:0;margin:0 0 13px;min-width:0}legend{font-weight:700;margin-bottom:6px}label.opt{border:1px solid #b2c9c0;border-radius:9px;margin:6px 0;padding:8px;display:flex;gap:8px;align-items:flex-start;cursor:pointer}label.opt:has(input:checked){background:#dcefe5;border-color:#206750}input[type=radio]{accent-color:#125749;margin-top:5px;min-width:14px}small{display:block;color:#45605c}progress{width:100%;accent-color:#226f53;margin:5px 0}.error{color:#922b22}details{border-top:1px solid #ccdcd6;padding:9px 0}summary{cursor:pointer;font-weight:650}footer{color:#45605c;font-size:.8rem;text-align:center}
+@media(max-width:380px){body{padding:10px}header,section{padding:14px}label.opt{font-size:.96rem}}
+</style>
+<main>
+<header><p>MR. TEACHER · INGLÉS 11°</p><h1>Práctica con versiones distintas</h1></header>
+<section id="inicio">
+<h2>Elige una versión</h2><p>Ocho preguntas originales: avisos, conversaciones, lectura y uso del inglés. Puedes usar el código que te dio tu docente o generar uno al azar.</p>
+<form id="formulario"><label for="codigo">Código de versión <small>Opcional. No escribas tu nombre ni tu documento.</small></label><input id="codigo" type="text" maxlength="80" autocomplete="off" placeholder="Ejemplo: 11A-07"><div class="controls"><button id="comenzar">Empezar</button><button type="button" class="secondary" id="azar">Versión al azar</button></div></form>
+</section>
+<section id="juego" hidden>
+<small id="progreso"></small><progress id="barra" max="8" value="1" aria-label="Avance"></progress><h2 id="titulo" tabindex="-1"></h2>
+<p class="reading" id="contexto" lang="en"></p><fieldset lang="en"><legend id="enunciado"></legend><div id="opciones"></div></fieldset>
+<p id="error" class="error" role="status" hidden></p>
+<div class="controls"><button type="button" class="secondary" id="anterior">Anterior</button><button type="button" id="siguiente">Siguiente</button></div>
+</section>
+<section id="resultado" hidden><h2 id="nota" tabindex="-1"></h2><p id="resumen"></p><div id="revision"></div><button type="button" id="reiniciar">Elegir otra versión</button></section>
+<footer>Práctica independiente. No es una prueba ni un material oficial del Icfes.</footer>
+</main>
+<script>
+// Contenido original de demostración. No contiene ítems oficiales.
+(function (root) {
+  'use strict';
+  const rows = [
+    ['avisos','base','Library computers are for schoolwork only.','What can students use the computers for?','Completing a class assignment','Playing online games','Watching a film for fun','Buying clothes','“Schoolwork only” limita su uso a tareas escolares.'],
+    ['avisos','base','Gym closed on Friday. Swimming pool open as usual.','Which activity is still available on Friday?','Swimming','Using the gym','Taking a gym class','Lifting weights at the gym','El aviso dice que la piscina abre con normalidad.'],
+    ['avisos','base','Please leave borrowed umbrellas at the front desk before you go home.','What should you do before leaving?','Return the umbrella at reception','Buy an umbrella at reception','Take the umbrella home','Put the umbrella outside','“Leave … at the front desk” indica devolverlo en recepción.'],
+    ['avisos','reto','Event tickets are free, but places are limited. Book by Thursday to guarantee a seat.','What should you do to make sure you can attend?','Reserve by Thursday','Pay at the door','Arrive on Friday without a reservation','Wait until the event starts','El plazo de reserva es el jueves; no se exige pago.'],
+    ['avisos','reto','Recycling bins are for clean paper and cardboard. Take boxes with food stains to the general waste bin.','Where does a greasy pizza box go?','In the general waste bin','In the paper recycling bin','Beside the recycling bins','In the bin for clean cardboard','Una caja grasosa tiene manchas de comida y no va al reciclaje.'],
+    ['avisos','reto','Bikes may be taken on buses after 7 p.m. on weekdays. Folding bikes are permitted at any time.','Who can take a bike on the bus at 5 p.m. on Tuesday?','A rider with a folding bike','Any rider with a regular bike','Only riders who wait until Saturday','No rider with any type of bike','La excepción permite bicicletas plegables a cualquier hora.'],
+    ['conversaciones','base','A: I left my notebook at home. Could I borrow a sheet of paper?','Choose the best reply.','Sure, here you are.','Yes, I left yesterday.','No, it isn’t raining.','I prefer the blue one.','La respuesta ofrece la hoja que la persona pide.'],
+    ['conversaciones','base','A: Thanks for explaining the homework.','Choose the best reply.','You’re welcome.','I’m twelve.','Go straight ahead.','Yes, it costs ten dollars.','“You’re welcome” responde a un agradecimiento.'],
+    ['conversaciones','base','A: Do you know what time the bus leaves?','Choose the best reply.','At half past three.','At the library desk.','It’s bright yellow.','With my sister.','La pregunta pide una hora; “half past three” significa 3:30.'],
+    ['conversaciones','reto','A: Would you mind turning down the music? I’m trying to study.','Choose the best reply.','Not at all. I’ll lower it now.','Of course. I’ll play it louder.','No, I didn’t listen yesterday.','I don’t know how to read.','“Not at all” acepta el favor y “lower it” confirma que bajará el volumen.'],
+    ['conversaciones','reto','A: I didn’t catch the last part. Could you say it again?','Choose the best reply.','Sure. I’ll repeat the final sentence.','Yes, I’ve caught the ball.','Sorry, I’m not the last person.','No, it ends next week.','“I didn’t catch” significa que no entendió o no oyó esa parte.'],
+    ['conversaciones','reto','A: How about meeting on Wednesday instead? I have to work on Tuesday.','Choose the best reply.','Wednesday works for me. What time?','Tuesday is a kind of music.','I met her last year.','We can work on the bus.','La persona propone cambiar el encuentro al miércoles.'],
+    ['lectura','base','Sara walks to school most days. Today she took the bus because she had to carry several boxes for a school project.','Why did Sara take the bus today?','She was carrying boxes.','Her school was closed.','She always takes the bus.','Her project was about buses.','El texto conecta el bus con la necesidad de llevar varias cajas.'],
+    ['lectura','base','Our class planted tomatoes in March. The plants did not grow well at first. When we moved them closer to the window, new leaves appeared.','What change helped the plants?','Giving them a spot nearer the window','Planting them in June','Moving them away from the light','Removing their new leaves','Las hojas nuevas aparecieron después de acercar las plantas a la ventana.'],
+    ['lectura','base','Last month our library lent more novels than science books. But on the library website, the most downloaded files were science guides.','What was most popular on the website?','Science guides','Printed novels','Library cards','Science magazines','La pregunta se refiere a las descargas, no a los préstamos físicos.'],
+    ['lectura','reto','When the school introduced a repair club, many students expected it to be about saving money. After a few weeks, they said the best part was learning to solve problems together.','What does the text mainly show?','Students valued an unexpected benefit.','The club did not repair anything.','The students stopped working together.','Saving money was the only goal anyone had.','El beneficio que más valoraron fue distinto del que habían previsto.'],
+    ['lectura','reto','The concert was meant to take place in the park. Rather than cancel it when rain was forecast, the organizers moved it to the community hall and kept the original start time.','What can a ticket holder conclude?','They should go to a different venue at the planned time.','The concert has been postponed until next week.','They must buy a replacement ticket.','They should arrive earlier at the park.','Cambió el lugar, no el horario; el texto no dice que deba comprarse otra entrada.'],
+    ['lectura','reto','In January, the volunteers invited people to donate unused winter clothes. They received plenty of coats but very few pairs of socks. The next poster showed a pair of socks in the center.','Why did the volunteers probably change the poster?','To encourage donations of something in short supply','To announce that coats were no longer useful','To advertise a shop selling winter clothes','To show that all the donations had been returned','La segunda imagen resalta la prenda que casi no recibieron.'],
+    ['uso','base','Marta _____ to school by bike every day.','Choose the word that completes the sentence.','goes','go','going','gone','El presente simple con “Marta” requiere “goes”.'],
+    ['uso','base','There _____ two dictionaries on the teacher’s desk.','Choose the word that completes the sentence.','are','is','am','be','“Two dictionaries” es plural y requiere “are”.'],
+    ['uso','base','The meeting starts _____ noon.','Choose the word that completes the sentence.','at','in','on','to','“At noon” es la expresión natural para indicar que la reunión comienza al mediodía.'],
+    ['uso','reto','I took my umbrella _____ the forecast predicted rain.','Choose the best connector.','because','but','or','and so','La segunda idea explica por qué la persona tomó el paraguas.'],
+    ['uso','reto','If the weather improves this afternoon, we _____ the match outside.','Choose the option that best expresses the plan.','will play','played','have played','were playing','Con una condición futura posible se usa “if” con presente y “will” en el resultado.'],
+    ['uso','reto','The book _____ we discussed yesterday is back on the shelf.','Choose the word that completes the sentence.','that','who','when','whose','“That” introduce una oración que especifica de qué libro se habla.']
+  ];
+  const bank = rows.map(([area,level,context,prompt,correct,...tail], i) => ({
+    id: 'EN11-' + String(i+1).padStart(2,'0'), area, level, context, prompt, correct,
+    alternatives: tail.slice(0,3), explanation: tail[3]
+  }));
+  if (typeof module === 'object' && module.exports) module.exports = bank;
+  else root.BancoEN11 = bank;
+})(globalThis);
+
+// Motor independiente. Los códigos de versión no deben contener nombres o documentos.
+(function (root) {
+  'use strict';
+  const areas = Object.freeze(['avisos','conversaciones','lectura','uso']);
+  const levels = Object.freeze(['base','reto']);
+  function seedNumber(value) {
+    let hash=2166136261;
+    for (const char of value) { hash ^= char.codePointAt(0); hash=Math.imul(hash,16777619); }
+    return hash>>>0;
+  }
+  function rng(seed) {
+    let n=seedNumber(seed);
+    return () => {
+      let t=n=(n+0x6d2b79f5)>>>0;
+      t=Math.imul(t^(t>>>15),t|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return ((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  function shuffle(values, random) {
+    const out=[...values];
+    for (let i=out.length-1;i>0;i--) {
+      const j=Math.floor(random()*(i+1));
+      [out[i],out[j]]=[out[j],out[i]];
+    }
+    return out;
+  }
+  function checkBank(bank) {
+    if (!Array.isArray(bank)) throw new TypeError('El banco debe ser una lista.');
+    const ids=new Set(), groups=[];
+    for(const q of bank) {
+      if(!q || !['id','context','prompt','correct','explanation'].every(k=>typeof q[k]==='string' && q[k].trim())
+         || !areas.includes(q.area)||!levels.includes(q.level)|| ids.has(q.id)
+         || !Array.isArray(q.alternatives)||q.alternatives.length!==3
+         || !q.alternatives.every(s=>typeof s==='string' && s.trim())
+         || new Set([q.correct,...q.alternatives].map(s=>s.trim().toLowerCase())).size!==4)
+        throw new Error('Ítem incompleto o repetido: '+(q?.id??'sin ID'));
+      ids.add(q.id);
+    }
+    for(const area of areas) for(const level of levels) {
+      const group=bank.filter(q=>q.area===area&&q.level===level).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+      if(group.length<2) throw new Error('Faltan ítems de '+area+' / '+level);
+      groups.push(group);
+    }
+    return groups;
+  }
+  function makeForm(bank, code) {
+    if(typeof code!=='string'||!code.trim()||code.length>80) throw new Error('Usa un código de versión de 1 a 80 caracteres.');
+    code=code.trim();
+    const random=rng('en11-v1|'+code), groups=checkBank(bank);
+    const selected=shuffle(groups.map(g=>g[Math.floor(random()*g.length)]),random);
+    const key=Object.create(null);
+    const questions=selected.map(q=>{
+      const options=shuffle([q.correct,...q.alternatives],random);
+      key[q.id]={answer:options.indexOf(q.correct),explanation:q.explanation};
+      const {id,area,level,context,prompt}=q;
+      return {id,area,level,context,prompt,options};
+    });
+    return {code,questions,key};
+  }
+  function grade(form,responses={}) {
+    const details=form.questions.map(q=>{
+      const picked=Object.hasOwn(responses,q.id)? responses[q.id] : null;
+      const answer=Number.isInteger(picked)&&picked>=0&&picked<q.options.length?picked:null;
+      const {answer:correct,explanation}=form.key[q.id];
+      return {id:q.id,answer,correct,ok:answer===correct,explanation};
+    });
+    return {score:details.filter(q=>q.ok).length,total:details.length,unanswered:details.filter(q=>q.answer===null).length,details};
+  }
+  const api=Object.freeze({areas,levels,checkBank,makeForm,grade});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.MotorEN11=api;
+})(globalThis);
+
+'use strict';
+const $=id=>document.getElementById(id);
+const titles={avisos:'Avisos',conversaciones:'Conversaciones',lectura:'Comprensión lectora',uso:'Uso del inglés'};
+let form,pos,respuestas;
+function randomCode(){
+  if(globalThis.crypto?.getRandomValues) return Array.from(crypto.getRandomValues(new Uint8Array(6)),k=>k.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+function start(code){
+  form=MotorEN11.makeForm(BancoEN11,code); pos=0; respuestas=Object.create(null);
+  $('inicio').hidden=true; $('resultado').hidden=true; $('juego').hidden=false; show();
+}
+function show(){
+  const q=form.questions[pos];
+  $('progreso').textContent='Pregunta '+(pos+1)+' de '+form.questions.length+' · Versión '+form.code;
+  $('barra').value=pos+1;
+  $('titulo').textContent=titles[q.area]; $('contexto').textContent=q.context; $('enunciado').textContent=q.prompt;
+  $('opciones').replaceChildren();
+  q.options.forEach((text,i)=>{
+    const l=document.createElement('label');l.className='opt';
+    const radio=document.createElement('input');radio.type='radio';radio.name='opcion';
+    radio.checked=respuestas[q.id]===i;radio.addEventListener('change',()=>{respuestas[q.id]=i;$('error').hidden=true;});
+    l.append(radio,document.createTextNode(String.fromCharCode(65+i)+'. '+text));$('opciones').append(l);
+  });
+  $('error').hidden=true; $('anterior').disabled=pos===0;
+  $('siguiente').textContent=pos===form.questions.length-1?'Calificar':'Siguiente'; $('titulo').focus();
+}
+function finish(){
+  const g=MotorEN11.grade(form,respuestas); $('juego').hidden=true; $('resultado').hidden=false;
+  $('nota').textContent=g.score+' de '+g.total+' correctas'; $('resumen').textContent='Versión '+form.code+'. Revisa tus respuestas y la explicación de cada ejercicio.'; $('revision').replaceChildren();
+  g.details.forEach((d,i)=>{
+    const q=form.questions[i], block=document.createElement('details'), title=document.createElement('summary'), selection=document.createElement('p'), note=document.createElement('p');
+    title.textContent=(i+1)+'. '+titles[q.area]+' · '+(d.ok?'Correcta':'Por revisar');
+    selection.textContent=(d.ok?'Respuesta: ':'Tu respuesta: ')+(q.options[d.answer]??'Sin responder')+(d.ok?'':' · Correcta: '+q.options[d.correct]);
+    note.textContent=d.explanation;block.append(title,selection,note);$('revision').append(block);
+  }); $('nota').focus();
+}
+$('formulario').addEventListener('submit',e=>{e.preventDefault();start($('codigo').value.trim()||randomCode());});
+$('azar').addEventListener('click',()=>start(randomCode()));
+$('anterior').addEventListener('click',()=>{if(pos>0){pos--;show();}});
+$('siguiente').addEventListener('click',()=>{
+  if(!Object.hasOwn(respuestas,form.questions[pos].id)){
+    $('error').textContent='Elige una respuesta para continuar.';$('error').hidden=false;return;
+  }
+  if(pos<form.questions.length-1){pos++;show();}else finish();
+});
+$('reiniciar').addEventListener('click',()=>{$('resultado').hidden=true;$('inicio').hidden=false;$('codigo').value='';$('codigo').focus();});
+</script>

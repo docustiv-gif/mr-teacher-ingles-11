@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Teacher · Ejercicios de Inglés 11°</title>
+<style>
+:root{color-scheme:light;font:16px system-ui,sans-serif;color:#132b38;background:#edf4f3;--white:#fff;--green:#125749}*{box-sizing:border-box}body{margin:0;padding:20px 16px}main{max-width:620px;margin:auto}header{background:#123d3d;color:white;padding:22px 24px;border-radius:20px;border-bottom:5px solid #94d1a8}h1{margin:4px 0 0;font-size:clamp(23px,6vw,34px);line-height:1.15}header p{margin:0;color:#bdedcc;font-weight:650}section{margin:14px 0;background:white;padding:20px 22px;border-radius:18px;border:1px solid #c5dbd4}h2{margin:0 0 10px;font-size:1.25rem}p{line-height:1.45;margin:8px 0 14px}label{display:block}input[type=text]{width:100%;font:inherit;border:1px solid #638780;border-radius:10px;padding:10px;margin:5px 0 13px}button{font:inherit;font-weight:660;min-height:43px;border:1px solid #125749;border-radius:9px;background:#125749;color:white;padding:8px 14px;cursor:pointer}button.secondary{background:#fff;color:#125749}button:disabled{opacity:.53;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b97a11;outline-offset:3px}.controls{display:flex;gap:8px;flex-wrap:wrap}.reading{background:#e8f4ed;border-left:4px solid #307259;padding:10px 13px;border-radius:4px}fieldset{padding:0;border:0;margin:0 0 13px;min-width:0}legend{font-weight:700;margin-bottom:6px}label.opt{border:1px solid #b2c9c0;border-radius:9px;margin:6px 0;padding:8px;display:flex;gap:8px;align-items:flex-start;cursor:pointer}label.opt:has(input:checked){background:#dcefe5;border-color:#206750}input[type=radio]{accent-color:#125749;margin-top:5px;min-width:14px}small{display:block;color:#45605c}progress{width:100%;accent-color:#226f53;margin:5px 0}.error{color:#922b22}details{border-top:1px solid #ccdcd6;padding:9px 0}summary{cursor:pointer;font-weight:650}footer{color:#45605c;font-size:.8rem;text-align:center}
+@media(max-width:380px){body{padding:10px}header,section{padding:14px}label.opt{font-size:.96rem}}
+</style>
+<main>
+<header><p>MR. TEACHER · INGLÉS 11°</p><h1>Práctica con versiones distintas</h1></header>
+<section id="inicio">
+<h2>Elige una versión</h2><p>Ocho preguntas originales: avisos, conversaciones, lectura y uso del inglés. Puedes usar el código que te dio tu docente o generar uno al azar.</p>
+<form id="formulario"><label for="codigo">Código de versión <small>Opcional. No escribas tu nombre ni tu documento.</small></label><input id="codigo" type="text" maxlength="80" autocomplete="off" placeholder="Ejemplo: 11A-07"><div class="controls"><button id="comenzar">Empezar</button><button type="button" class="secondary" id="azar">Versión al azar</button></div></form>
+</section>
+<section id="juego" hidden>
+<small id="progreso"></small><progress id="barra" max="8" value="1" aria-label="Avance"></progress><h2 id="titulo" tabindex="-1"></h2>
+<p class="reading" id="contexto" lang="en"></p><fieldset lang="en"><legend id="enunciado"></legend><div id="opciones"></div></fieldset>
+<p id="error" class="error" role="status" hidden></p>
+<div class="controls"><button type="button" class="secondary" id="anterior">Anterior</button><button type="button" id="siguiente">Siguiente</button></div>
+</section>
+<section id="resultado" hidden><h2 id="nota" tabindex="-1"></h2><p id="resumen"></p><div id="revision"></div><button type="button" id="reiniciar">Elegir otra versión</button></section>
+<footer>Práctica independiente. No es una prueba ni un material oficial del Icfes.</footer>
+</main>
+<script>
+/*__BANCO__*/
+/*__MOTOR__*/
+'use strict';
+const $=id=>document.getElementById(id);
+const titles={avisos:'Avisos',conversaciones:'Conversaciones',lectura:'Comprensión lectora',uso:'Uso del inglés'};
+let form,pos,respuestas;
+function randomCode(){
+  if(globalThis.crypto?.getRandomValues) return Array.from(crypto.getRandomValues(new Uint8Array(6)),k=>k.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+function start(code){
+  form=MotorEN11.makeForm(BancoEN11,code); pos=0; respuestas=Object.create(null);
+  $('inicio').hidden=true; $('resultado').hidden=true; $('juego').hidden=false; show();
+}
+function show(){
+  const q=form.questions[pos];
+  $('progreso').textContent='Pregunta '+(pos+1)+' de '+form.questions.length+' · Versión '+form.code;
+  $('barra').value=pos+1;
+  $('titulo').textContent=titles[q.area]; $('contexto').textContent=q.context; $('enunciado').textContent=q.prompt;
+  $('opciones').replaceChildren();
+  q.options.forEach((text,i)=>{
+    const l=document.createElement('label');l.className='opt';
+    const radio=document.createElement('input');radio.type='radio';radio.name='opcion';
+    radio.checked=respuestas[q.id]===i;radio.addEventListener('change',()=>{respuestas[q.id]=i;$('error').hidden=true;});
+    l.append(radio,document.createTextNode(String.fromCharCode(65+i)+'. '+text));$('opciones').append(l);
+  });
+  $('error').hidden=true; $('anterior').disabled=pos===0;
+  $('siguiente').textContent=pos===form.questions.length-1?'Calificar':'Siguiente'; $('titulo').focus();
+}
+function finish(){
+  const g=MotorEN11.grade(form,respuestas); $('juego').hidden=true; $('resultado').hidden=false;
+  $('nota').textContent=g.score+' de '+g.total+' correctas'; $('resumen').textContent='Versión '+form.code+'. Revisa tus respuestas y la explicación de cada ejercicio.'; $('revision').replaceChildren();
+  g.details.forEach((d,i)=>{
+    const q=form.questions[i], block=document.createElement('details'), title=document.createElement('summary'), selection=document.createElement('p'), note=document.createElement('p');
+    title.textContent=(i+1)+'. '+titles[q.area]+' · '+(d.ok?'Correcta':'Por revisar');
+    selection.textContent=(d.ok?'Respuesta: ':'Tu respuesta: ')+(q.options[d.answer]??'Sin responder')+(d.ok?'':' · Correcta: '+q.options[d.correct]);
+    note.textContent=d.explanation;block.append(title,selection,note);$('revision').append(block);
+  }); $('nota').focus();
+}
+$('formulario').addEventListener('submit',e=>{e.preventDefault();start($('codigo').value.trim()||randomCode());});
+$('azar').addEventListener('click',()=>start(randomCode()));
+$('anterior').addEventListener('click',()=>{if(pos>0){pos--;show();}});
+$('siguiente').addEventListener('click',()=>{
+  if(!Object.hasOwn(respuestas,form.questions[pos].id)){
+    $('error').textContent='Elige una respuesta para continuar.';$('error').hidden=false;return;
+  }
+  if(pos<form.questions.length-1){pos++;show();}else finish();
+});
+$('reiniciar').addEventListener('click',()=>{$('resultado').hidden=true;$('inicio').hidden=false;$('codigo').value='';$('codigo').focus();});
+</script>
